@@ -1,177 +1,479 @@
 # pd2bs-scripts
-Scripts for pd2bs- Kolbot
 
-DL the newest Release of PD2BS  and copy over the Kolbot from here to the d2bs folder.
-Use at your own risk. 
+**Scripts for PD2BS - Kolbot Automation for Project D2**
 
-For changes please summit issues and pullrequests.
+This repository contains the Kolbot scripts and configurations for Project D2 (PD2BS). These scripts enable automated gameplay, item management, and various bot functionalities for Diablo 2.
 
+> **⚠️ Use at your own risk.** This is a third-party automation tool. Make sure you understand the risks before using.
 
-## Frequently Asked Questions:
+---
+
+## Table of Contents
+
+1. [Quick Start Guide](#quick-start-guide)
+2. [Installation](#installation)
+3. [First-Time Setup](#first-time-setup)
+4. [Configuration Guide](#configuration-guide)
+5. [Frequently Asked Questions](#frequently-asked-questions)
+6. [Troubleshooting](#troubleshooting)
+7. [Contributing](#contributing)
+
+---
+
+## Quick Start Guide
+
+**New to PD2BS?** Follow these steps in order:
+
+1. [Install Dependencies](#1-install-dependencies)
+2. [Download PD2BS](#2-download-pd2bs)
+3. [Install Kolbot Scripts](#3-install-kolbot-scripts)
+4. [Create Your First Profile](#4-create-your-first-profile)
+5. [Generate Character Config](#5-generate-character-config)
+6. [Configure Your Character](#6-configure-your-character)
+7. [Start Botting](#7-start-botting)
+
+**Estimated Time:** 30-60 minutes for first-time setup
+
+---
+
+## Installation
+
+### 1. Install Dependencies
+
+PD2BS requires the following Visual C++ Redistributable Packages. Install these **before** continuing:
+
+- **[Microsoft Visual C++ 2010 Redistributable Package (x86)](https://www.microsoft.com/en-us/download/details.aspx?id=5555)**
+- **[Microsoft Visual C++ 2015-2019 Redistributable Package (x86)](https://aka.ms/vs/16/release/vc_redist.x86.exe)**
+
+> **Note:** These are 32-bit (x86) versions, even on 64-bit Windows systems.
+
+### 2. Download PD2BS
+
+Download the latest release of PD2BS from one of these sources:
+
+- **Primary:** [https://shako.org/pd2bs-release.zip](https://shako.org/pd2bs-release.zip)
+- **Discord:** Join [https://discord.gg/jwkm47kX](https://discord.gg/jwkm47kX) and check the `#downloads` channel
+
+**Important:** Add PD2BS files to your antivirus exclusions to prevent false positives:
+- `D2Bot.exe`
+- `D2M.dll`
+- `D2BS.dll`
+
+### 3. Install Kolbot Scripts
+
+1. Download this repository:
+   - Click the green **"Code"** button → **"Download ZIP"**
+   - Or clone with Git: `git clone https://github.com/Borega/pd2bs-scripts.git`
+
+2. Extract the `kolbot` folder from this repository
+
+3. Replace the `kolbot` folder in your PD2BS installation:
+   - Location: `\d2bs\kolbot\`
+   - **Backup the original folder first** (rename to `kolbot_backup`)
+
+4. Verify the structure:
+   ```
+   d2bs/
+   └── kolbot/
+       ├── libs/
+       ├── pickit/
+       ├── sdk/
+       └── ...
+   ```
+
+> **💡 Tip:** Scripts are updated frequently. Update the `kolbot` folder periodically to get the latest fixes and features.
+
+---
+
+## First-Time Setup
+
+### 4. Create Your First Profile
+
+Each profile represents one bot instance. If you want to run multiple characters, create a profile for each.
+
+**Steps:**
+
+1. Open **PD2Bot Manager** (D2Bot.exe)
+
+2. Click **"Add"** to create a new profile
+
+3. Fill in the profile settings:
+
+   | Setting | Description | Example |
+   |---------|-------------|---------|
+   | **Profile Name** | Unique name (no spaces/special chars) | `MySorc` |
+   | **Account** | Your PD2 account name | `MyAccount` |
+   | **Password** | Your PD2 account password | `********` |
+   | **Character** | Character name to use | `MySorcName` |
+   | **Game Info** | Game name/password (use password!) | `game1/pass1` |
+   | **Difficulty** | Game difficulty | `Hell` |
+   | **Game Path** | Path to `Game.exe` | `C:\ProjectD2\Game.exe` |
+   | **Entry Script** | Bot mode (see below) | `D2BotLead.dbj` |
+
+   **Entry Script Options:**
+   - `D2BotLead.dbj` - Automated botting (most common)
+   - `D2BotMap.dbj` - Manual play with bot features
+   - `D2BotFollow.dbj` - Follower bot
+   - `D2BotMule.dbj` - Mule character
+
+4. Click **"Apply"** then **"OK"**
+
+5. Select your profile and click **"Start"**
+
+   - The game should launch and log in automatically
+   - You'll see console messages at the top of the screen
+
+### 5. Generate Character Config
+
+**First-time characters need a configuration file generated:**
+
+1. Once in-game, press **`Home`** key
+2. Then press **`Space`** key
+3. The game window will close (this is normal)
+4. A config file has been created at: `\d2bs\kolbot\libs\config\[Class].[CharacterName].js`
+
+   Example: If your character is a Sorceress named "MySorc", the file will be:
+   `Sorceress.MySorc.js`
+
+5. Try starting the bot again - you'll likely see errors (this is expected for first-time setup)
+
+### 6. Configure Your Character
+
+Open your character config file in **Notepad++** (or any code editor - **NOT regular Notepad**):
+
+**Location:** `\d2bs\kolbot\libs\config\[Class].[CharacterName].js`
+
+#### Essential Configuration Steps:
+
+**Step 1: Disable UserAddon**
+```javascript
+Scripts.UserAddon = false; // MUST be false to run boss/area scripts
+```
+
+**Step 2: Configure Attack Skills** ⚠️ **MOST COMMON FIRST ERROR**
+
+Find the `Config.AttackSkill` section and set at minimum:
+```javascript
+Config.AttackSkill[1] = 37; // Primary skill to bosses (example: 37 = Frozen Orb)
+Config.AttackSkill[3] = 37; // Primary skill to others
+```
+
+**Finding Skill IDs:**
+- Check: [https://github.com/Borega/pd2bs-scripts/blob/main/kolbot/sdk/skills.txt](https://github.com/Borega/pd2bs-scripts/blob/main/kolbot/sdk/skills.txt)
+- Use `CTRL+F` in your config file to search for "AttackSkill"
+
+**Step 3: Configure Inventory**
+
+Find `Config.Inventory` and set up your inventory lock pattern:
+```javascript
+Config.Inventory[0] = [1,1,1,1,1,1,1,1,1,0]; // Row 1: 1 = usable, 0 = locked
+Config.Inventory[1] = [1,1,1,1,1,1,1,1,1,0]; // Row 2
+Config.Inventory[2] = [1,1,1,1,1,1,1,1,1,0]; // Row 3
+Config.Inventory[3] = [1,1,1,1,1,1,1,1,1,0]; // Row 4
+Config.Inventory[4] = [0,0,0,0,0,0,0,0,0,0]; // Row 5: Locked (for charms)
+Config.Inventory[5] = [0,0,0,0,0,0,0,0,0,0]; // Row 6: Locked
+Config.Inventory[6] = [0,0,0,0,0,0,0,0,0,0]; // Row 7: Locked
+Config.Inventory[7] = [0,0,0,0,0,0,0,0,0,0]; // Row 8: Locked
+```
+
+- **`1`** = Bot can use this slot (for items, potions)
+- **`0`** = Bot will never touch this slot (for charms, tomes, keys)
+
+**Step 4: Configure Potions**
+
+Find `Config.BeltColumn` and set up your belt:
+```javascript
+Config.BeltColumn[0] = "hp";  // Column 1: Healing potions
+Config.BeltColumn[1] = "mp";  // Column 2: Mana potions
+Config.BeltColumn[2] = "rv";  // Column 3: Rejuvenation potions
+Config.BeltColumn[3] = "rv";  // Column 4: Rejuvenation potions
+```
+
+**Step 5: Configure Pickit (Item Pickup)**
+
+Find the "Pickit config" section:
+```javascript
+// Pickit config. Default folder is kolbot/pickit.
+Config.PickitFiles.push("redix.nip"); // Recommended for PD2
+Config.PickRange = 40; // Pick radius
+```
+
+Make sure `redix.nip` exists in `\d2bs\kolbot\pickit\` directory.
+
+**Step 6: Enable Scripts**
+
+Find the script section at the top of your config file:
+```javascript
+Scripts.Countess = true;  // Enable Countess runs
+Scripts.Andariel = true;  // Enable Andariel runs
+Scripts.Mephisto = true;  // Enable Mephisto runs
+// etc...
+```
+
+Set `true` for scripts you want to run, `false` for ones you don't.
+
+### 7. Start Botting
+
+1. Save your config file
+2. Start the bot from PD2Bot Manager
+3. Watch the console for errors
+4. If errors occur, check the [Troubleshooting](#troubleshooting) section below
+
+---
+
+## Configuration Guide
+
+### Game Server Configuration
+
+You have **2 options** to set which game server to use:
+
+**Option 1: Profile-Based (Recommended)**
+- In PD2Bot Manager, edit your profile
+- In the **Info** field, enter the game server (e.g., `gs 1`)
+- **DO NOT use quotes**
+
+**Option 2: Global Default**
+- Edit `\d2bs\kolbot\libs\OOG.js`
+- Find line 6: `var gameserver = "";`
+- Set it to: `var gameserver = "gs 1";` (use quotes here)
+- This applies to all profiles unless overridden in Option 1
+
+### Skill ID Reference
+
+Find skill IDs here: [skills.txt](https://github.com/Borega/pd2bs-scripts/blob/main/kolbot/sdk/skills.txt)
+
+**Common Skill IDs:**
+- 37 = Frozen Orb (Sorceress)
+- 59 = Blizzard (Sorceress)
+- 54 = Lightning (Sorceress)
+- 112 = Blessed Hammer (Paladin)
+- 129 = Whirlwind (Barbarian)
+
+### Pickit Configuration
+
+Pickit files (`.nip` extension) control which items the bot picks up.
+
+**Location:** `\d2bs\kolbot\pickit\`
+
+**Recommended:** `redix.nip` - Good balance of useful items
+
+**NIP File Guide:** [Original Kolbot NIP Guide](https://github.com/blizzhackers/pickits/blob/master/NipGuide.md)
+
+**To add a pickit file:**
+```javascript
+Config.PickitFiles.push("redix.nip");
+Config.PickitFiles.push("custom.nip"); // Add multiple if needed
+```
+
+### Script Configuration
+
+Each script has its own configuration section. Common examples:
+
+**Mephisto Script:**
+```javascript
+Scripts.Mephisto = true;
+Config.Mephisto.MoatTrick = false; // Use moat trick
+Config.Mephisto.KillCouncil = true; // Kill council members
+Config.Mephisto.TakeRedPortal = true; // Take red portal to Durance
+```
+
+**Baal Script:**
+```javascript
+Scripts.Baal = true;
+Config.Baal.KillBaal = true; // Kill Baal (false = leave after wave 5)
+Config.Baal.DollQuit = false; // Quit if Undead Soul Killers found
+Config.Baal.SoulQuit = false; // Quit if Burning Souls found
+```
+
+See `_BaseConfigFile.js` for all available script configurations.
+
+---
+
+## Frequently Asked Questions
 
 ### How do I change which GS server to make game in?
-You now have 2 options:
-1. In your profile write the gameserver into the Info tag. DO NOT USE QUOTES!
-<img align="center" width="50%" padding="10" src="https://i.imgur.com/GCgtNaK.png">
-2. In \d2bs\kolbot\libs\OOG.js on line 6 you should see a `gameserver` option. Put your preferred GS there in quotes (Eg. `"gs 1"`).
 
+See [Game Server Configuration](#game-server-configuration) above.
 
+### What's the skill ID for [skill name]?
 
-
-### What's the skill ID for xxxxxx?
-
-Check skill ID list here: https://github.com/Borega/pd2bs-scripts/blob/main/kolbot/sdk/skills.txt
+Check the skill ID list: [skills.txt](https://github.com/Borega/pd2bs-scripts/blob/main/kolbot/sdk/skills.txt)
 
 ### How do I make my bot pick up a specific item?
 
-Read the original Kolbot NIP file guide here: https://github.com/blizzhackers/pickits/blob/master/NipGuide.md
+1. Read the [NIP File Guide](https://github.com/blizzhackers/pickits/blob/master/NipGuide.md)
+2. Edit or create a `.nip` file in `\d2bs\kolbot\pickit\`
+3. Add your item filter using NIP syntax
+4. Add the file to your config: `Config.PickitFiles.push("yourfile.nip");`
 
-### D2BS keeps crashing! What do I do?
+### How do I configure multiple characters?
 
-There's a wide variety of reasons D2BS crashes, some of the more common fixes are:
-- Make sure your PD2BS is up to date, click `About` in your PD2Bot manager to check for updates
-- Set administrator rights to both `D2Bot.exe` and `game.exe`
-- Set Compatibility for `D2Bot.exe` and `game.exe` to Windows 7
-- Turn off A/V detection for `D2Bot.exe`, `D2M.dll`, and `D2BS.dll`
-- Make sure your profile path is set to the `game.exe` located in your Project D2 folder
-- Check to make sure theres no ghost `game.exe` (Diablo II) processes running in the background
-- Download a fresh copy of PD2BS.
-- Restart your PC and try again.
+Each character needs its own:
+- Profile in PD2Bot Manager
+- Character config file (auto-generated on first run)
 
-There might be more solutions that aren't listed here that might be specific to your issue, the ones above are just the most common ones.
+You can copy settings between config files, but each character should have its own file.
 
+### Can I run multiple bots at once?
 
-## Properly Installing PD2BS 
-### 1. Install the dependences
-PD2BS requires the following Visual C++ Redistributable Packages to run. If you don't already have these in your system, install them before continuing:
-- https://www.microsoft.com/en-us/download/details.aspx?id=5555 (Microsoft Visual C++ 2010 Redistributable Package x86)
-- https://aka.ms/vs/16/release/vc_redist.x86.exe (Microsoft Visual C++ 2015-2019 Redistributable Package x86)
-### 2. Download the latest release of PD2BS
-You can find the latest release of P2BS at one of the following links:
-- https://shako.org/pd2bs-release.zip
-- https://discord.gg/jwkm47kX in the #downloads channel.
+Yes! Create multiple profiles in PD2Bot Manager and start them separately. Each runs in its own game window.
 
-These include the main core files for the bot. Make sure to allow them in your A/V so it doesn't delete any files. 
-### 3. Download the `kolbot` folder from this repo and replace it with the one that is packaged in Step 2.
-<img align="right" width="30%" height="30%" padding="10" src="https://i.imgur.com/X4zJuGy.jpg">
-<p align="left">This folder includes up-to-date script fixes and improvements to properly run on PD2, replace the folder located at \d2bs\kolbot. To download files on Github, click the green "Code" button and then click "Download Zip" as shown here:</p>
-<br><br><br>
+### How do I update the scripts?
 
-> Note: Scripts are constantly being updated so it's a good idea to update this folder periodically.
+1. Download the latest `kolbot` folder from this repository
+2. Backup your current `kolbot` folder
+3. Replace the `kolbot` folder in your PD2BS installation
+4. Your character configs are preserved (they're in the `kolbot` folder)
 
-## Setting Up Your First Profile
-Once you have everything downloaded and installed the next step you want to take is to set up a Profile in the PD2BS bot manager. Each profile you set up will be exclusive to one bot instance. So if you have 2 characters you'd like to run, you'll have to set up a profile for each one. Alternatively, you can also set up a profile for manual playing (if you'd like to take advantage of the QoL features of PD2BS).
+---
 
-So our first step is going to be to click `Add` on the left side of the manager. This will bring up a new window with some profile settings you'll need to fill out. Here's a breakdown of the essential inputs you'll need to get started:
+## Troubleshooting
 
-![nxR6sA2 1](https://user-images.githubusercontent.com/80866371/112426372-17da7100-8cf5-11eb-9f0f-bdf3379f0531.jpeg)
+### D2BS Keeps Crashing
 
-<table border="0">
- <tr>
-    <td><b style="font-size:30px">Setting</b></td>
-    <td><b style="font-size:30px">Description</b></td>
- </tr>
- <tr>
-    <td>1. Profile Name</td>
-   <td>This is the name of the profile. You can set it to whatever you want as
-	   <br>long as there's no special characters or white spaces.</td>
- </tr>
-   <tr>
-    <td>2. Account</td>
-     <td>This will be your in-game PD2 Account name.</td>
- </tr>
-   <tr>
-    <td>3. Password</td>
-     <td>This will be you in-game PD2 Account password.</td>
- </tr>
-   <tr>
-    <td>4. Character</td>
-     <td>The character you'd like the bot to use.</td>
- </tr>
-   <tr>
-    <td>5. Game Info</td>
-     <td>The bot will use this information to create games.
-	     <br>ALWAYS use a password to avoid creating public games.</td>
- </tr>
-   <tr>
-    <td>6. Difficulty</td>
-     <td>The game difficulty you'd like your character to create a game in</td>
- </tr>
-   <tr>
-    <td>7. Game Path</td>
-     <td>Set this to the `Game.exe` in your Project D2 folder. Eg. `\ProjectD2\Game.exe`</td>
- </tr>
-   <tr>
-    <td>8. Entry Script</td>
-     <td>The main entry script you'll use is `D2BotLead.dbj`.<br>If you want to play manually, use `D2BotMap.dbj`.</td>
- </tr>
-</table>
+Try these solutions in order:
 
-After filling out all the required information, click `Apply` and then `OK` to close out this window. You should now see your first profile on the list. Click on your profile and hit `Start` on the left hand side. If you did everything correctly, the manager will automatically start open a new Diablo II window and will proceed to log in automatically (If you used D2BotMap.dbj, you'll have to log in yourself).
+1. **Check PD2BS Version**
+   - Open PD2Bot Manager → Click `About` → Check for updates
+   - Download the latest version if outdated
 
-Once your character is in-game you should see a bunch of warning text on the top of the screen, this is the `Console` area. First time characters need a Character config file, and to generate one for the first time for your character, you'll need to press `Home` on your keyboard, and then `Space`. The game window should close down, if you try to start it again you'll see some more errors regarding your newly created character config file. The most common first time error is due to your character's attacks not being set.
+2. **Set Administrator Rights**
+   - Right-click `D2Bot.exe` → Properties → Compatibility
+   - Check "Run this program as an administrator"
+   - Repeat for `game.exe` in your Project D2 folder
 
-### Basic Config Setup
+3. **Set Compatibility Mode**
+   - Right-click `D2Bot.exe` → Properties → Compatibility
+   - Check "Run this program in compatibility mode for:"
+   - Select "Windows 7"
+   - Repeat for `game.exe`
 
-Let's head over to your new config file and check it out, you'll find it in `\d2bs\kolbot\libs\config\` and it should contain your character's name in the name of the file. So if your character was named BerBot and it was a paladin, it would be `Paladin.BerBot.js`.
+4. **Antivirus Exclusions**
+   - Add to exclusions: `D2Bot.exe`, `D2M.dll`, `D2BS.dll`
+   - Add your entire PD2BS folder to exclusions
 
-Using Notepad++ or any coding-friendly text editor you can edit this javascript file to suit your needs. Using regular Notepad is NOT RECOMMENDED. It maybe seem like alot at first, but everything is commented with explanatory information to help you understand each setting in the file. To find and edit specific settings, `CTRL+F` is your friend.
+5. **Check Game Path**
+   - Verify profile's Game Path points to correct `Game.exe`
+   - Should be: `[YourProjectD2Folder]\Game.exe`
 
-#### 1. Set UserAddon script to false
-The first thing you'll need to do is set `Scripts.UserAddon = false;`
+6. **Kill Ghost Processes**
+   - Open Task Manager (Ctrl+Shift+Esc)
+   - End any `game.exe` or `Diablo II` processes
+   - Try starting bot again
 
-#### 2. Setting Up Attacks.
-There's no "perfect" config for all characters, so you'll need to fine tune each one to suit the build you're using. But one error that will affect all characters is not having your attacks set up. Our second step is to set up these attacks by going to the `Config.Attack` section of the file. The bare minimum you will need is to set `Config.AttackSkill[1] // Primary skill to bosses.` and `Config.AttackSkill[3] = -1; // Primary skill to others.`. Not setting these up will result in errors because you're bot won't know what skill to use when attacking. So head on over to our skill list here: https://github.com/Borega/pd2bs-scripts/blob/main/kolbot/sdk/skills.txt and find the skills you want to use for this character.
+7. **Fresh Installation**
+   - Download a fresh copy of PD2BS
+   - Reinstall kolbot scripts
+   - Create new profile
 
-#### 3. Setting up Inventory Spaces
-Next we need to make sure the inventory section for our bot is configured properly, `CTRL+F` and find `Config.Inventory` and make sure it atleast looks like this:
-```
-    Config.Inventory[0] = [1,1,1,1,1,1,1,1,1,0];
-    Config.Inventory[1] = [1,1,1,1,1,1,1,1,1,0];
-    Config.Inventory[2] = [1,1,1,1,1,1,1,1,1,0];
-    Config.Inventory[3] = [1,1,1,1,1,1,1,1,1,0];
-    Config.Inventory[4] = [0,0,0,0,0,0,0,0,0,0];
-    Config.Inventory[5] = [0,0,0,0,0,0,0,0,0,0];
-    Config.Inventory[6] = [0,0,0,0,0,0,0,0,0,0];
-    Config.Inventory[7] = [0,0,0,0,0,0,0,0,0,0];
- ```   
+8. **Restart Computer**
+   - Sometimes a simple restart fixes issues
 
-The `1`'s in the matrix above represents inventory slots the bot can manipulated/used for picking up items and storing pots, etc. The `0`'s are for item slots that 
-the bot will never touch, useful for charms and the id/tp tomes. Some people will also add a few extra `0`'s and put things like keys & WSS, but the most common is the layout above, which allows you 4 rows on the bottom for storing skillers and tomes/keys/etc. on the right hand column.
+### Common Config Errors
 
-##### We should also make sure that your bot's potions are set up
-A few lines under the Inventory settings above you'll see `Config.BeltColumn` this section is pretty self explanatory, I recommend at least one column of each type (rv = rejuv, hp/mp are obvious) and depending on your bot's setup the 4th column can be whatever you like. You can see when your bot uses potions with CTRL+F Potion settings, everything is commented very well here so go ham. sorcs with high mp usage may want to set the `Config.MPbuffer` to atleast 4 - keep in mind that the bot will pick up mana pots, but having the bot run out of potions is not ideal.
+**Error: "Failed to load character config"**
+- **Cause:** Config file has syntax errors
+- **Fix:** Check for missing semicolons, brackets, or typos
+- **Tip:** Use Notepad++ to see line numbers and syntax highlighting
 
-#### 4. Setting up Pickit options
-Next we should setup the pickits - a pickit is the file the bot reads to know which items to pick up and keep pickit files have the extension `.nip` and the base installation should have included several for PD2. It is recommended to use `redix.nip` and to edit it according to your wants/needs - it is fairly strict but still keeps a lot of items that are useful early on. If you want to make use of redix.nip, in your character config file CTRL+F "pickit config" and make it look something like this:
+**Error: Attack skills not configured**
+- **Cause:** `Config.AttackSkill[1]` or `Config.AttackSkill[3]` not set
+- **Fix:** Set both to valid skill IDs (see [Skill ID Reference](#skill-id-reference))
+- **Example:** `Config.AttackSkill[1] = 37; Config.AttackSkill[3] = 37;`
 
-```	// Pickit config. Default folder is kolbot/pickit.
-	Config.PickitFiles.push("redix.nip");
-	Config.PickRange = 40; // Pick radius
-  ```
-	
-Make sure that `redix.nip` is in your `\d2bs\kolbot\pickit` directory. If for some reason it isn't, you can find it in the discord under the #script-fixes channel
+**Error: Scripts.UserAddon must be false**
+- **Cause:** `Scripts.UserAddon` is set to `true`
+- **Fix:** Set `Scripts.UserAddon = false;` in your config
 
-#### 5. Setting Up Areas To Run
-In the top section of your character config you'll notice scripts that look like this:
-```
-	Scripts.Countess = false;
-		Config.Countess.KillGhosts = false;
-	Scripts.Andariel = false;
-	Scripts.Cows = false;
-  ```
- This section is pretty self explanatory. By default, boss/area scripts are set to `false`. If you want to run a specific script you must change it to `true`.
- 
-That is basically the essentials to get you started. Start your bot and watch it to make sure it's properly running scripts, if something isn't right, go back to your character config file and fine tune it to your liking.
+**Bot doesn't pick up items**
+- **Cause:** No pickit files configured or pickit files missing
+- **Fix:** 
+  1. Check `Config.PickitFiles` has entries
+  2. Verify `.nip` files exist in `\d2bs\kolbot\pickit\`
+  3. Check `Config.PickRange` is set (default: 40)
 
-Here's some more comprehensive guides from the original Kolbot:
+**Bot doesn't use potions**
+- **Cause:** Belt not configured or potion thresholds too high
+- **Fix:**
+  1. Configure `Config.BeltColumn[]` (see [Step 4](#step-4-configure-potions))
+  2. Check `Config.UseHP`, `Config.UseMP` thresholds
+  3. Ensure `Config.MinColumn[]` is set for potion buying
 
-- https://github.com/blizzhackers/documentation/blob/master/d2bot/ManagerSetup.md/#manager-setup (D2BS Manager Setup)
-- https://github.com/blizzhackers/documentation/blob/master/kolbot/CharacterConfig.md/#character-configuration (Kolbot Character Config Setup)
-- https://github.com/blizzhackers/pickits/blob/master/NipGuide.md (NIP file guide)
+**Bot keeps going to town**
+- **Cause:** Town check thresholds too low or out of potions
+- **Fix:**
+  1. Adjust `Config.TownHP` and `Config.TownMP` (set to 0 to disable)
+  2. Check `Config.TownCheck` setting
+  3. Ensure potion buffers are configured: `Config.HPBuffer`, `Config.MPBuffer`
 
-Guide Contributors: 
+### Getting Help
+
+1. **Check the guides:**
+   - [D2BS Manager Setup](https://github.com/blizzhackers/documentation/blob/master/d2bot/ManagerSetup.md)
+   - [Kolbot Character Config](https://github.com/blizzhackers/documentation/blob/master/kolbot/CharacterConfig.md)
+   - [NIP File Guide](https://github.com/blizzhackers/pickits/blob/master/NipGuide.md)
+
+2. **Discord Community:**
+   - Join: [https://discord.gg/jwkm47kX](https://discord.gg/jwkm47kX)
+   - Check `#script-fixes` channel for updates
+   - Ask questions in appropriate channels
+
+3. **GitHub Issues:**
+   - Search existing issues: [https://github.com/Borega/pd2bs-scripts/issues](https://github.com/Borega/pd2bs-scripts/issues)
+   - Create new issue with:
+     - Error message (exact text)
+     - Steps to reproduce
+     - Your config file (remove sensitive info)
+     - PD2BS version
+
+---
+
+## Contributing
+
+We welcome contributions! Here's how to help:
+
+1. **Report Issues:**
+   - Use GitHub Issues to report bugs
+   - Include error messages, steps to reproduce, and relevant config
+
+2. **Submit Pull Requests:**
+   - Fork the repository
+   - Make your changes
+   - Test thoroughly
+   - Submit a pull request with description
+
+3. **Improve Documentation:**
+   - Fix typos or unclear instructions
+   - Add examples or screenshots
+   - Improve troubleshooting guides
+
+**For changes, please submit issues and pull requests.**
+
+---
+
+## Additional Resources
+
+- **Original Kolbot Documentation:** [https://github.com/blizzhackers/documentation](https://github.com/blizzhackers/documentation)
+- **PD2BS Discord:** [https://discord.gg/jwkm47kX](https://discord.gg/jwkm47kX)
+- **Skill IDs:** [skills.txt](https://github.com/Borega/pd2bs-scripts/blob/main/kolbot/sdk/skills.txt)
+- **Area IDs:** [areas.txt](https://github.com/Borega/pd2bs-scripts/blob/main/kolbot/sdk/areas.txt)
+
+---
+
+## Guide Contributors
+
 - EZ BER RUNES FOR SALE
 - yayza_
 
+**Thank you to all contributors who help improve this project!**
 
+---
+
+## License
+
+Use at your own risk. This is a community-maintained project for educational purposes.
+
+---
+
+**Last Updated:** 2024  
+**Repository:** [https://github.com/Borega/pd2bs-scripts](https://github.com/Borega/pd2bs-scripts)

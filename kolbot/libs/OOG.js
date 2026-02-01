@@ -3,7 +3,25 @@
 *	@author		kolton, D3STROY3R
 *	@desc		handle out of game operations like creating characters/accounts, maintaining profile datafiles, d2bot# logging etc.
 */
-var gameserver = ""; //Enter the gameserver you'd like to use here, Example: "gs 1"
+/**
+ * Game Server Configuration
+ * 
+ * OPTION 1 (Recommended): Set gameserver in your PD2Bot profile's "Info" field
+ *   - In PD2Bot Manager, edit your profile
+ *   - In the "Info" field, enter: gs 1 (DO NOT use quotes)
+ *   - This allows different servers per profile
+ * 
+ * OPTION 2: Set a global default here (applies to all profiles)
+ *   - Uncomment and set: var gameserver = "gs 1";
+ *   - Use quotes here (unlike profile method)
+ *   - This is overridden by profile Info field if set
+ * 
+ * Examples:
+ *   var gameserver = "gs 1";   // Game server 1
+ *   var gameserver = "gs 2";   // Game server 2
+ *   var gameserver = "";        // Use profile setting or default
+ */
+var gameserver = ""; // Leave empty to use profile "Info" field setting
 
 var D2Bot = {
 	handle: 0,
